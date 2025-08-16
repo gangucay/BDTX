@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Trắc Nghiệm: Nhiệt Độ & Thang Nhiệt Độ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .card-shadow { box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); }
+        .bounce-in { animation: bounceIn 0.6s ease-out; }
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .pulse-correct { animation: pulseCorrect 0.6s ease-in-out; }
+        @keyframes pulseCorrect {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); background-color: #10b981; }
+            100% { transform: scale(1); }
+        }
+        .shake-wrong { animation: shakeWrong 0.6s ease-in-out; }
+        @keyframes shakeWrong {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-white mb-2">🌡️ Game Trắc Nghiệm</h1>
+            <h2 class="text-2xl font-semibold text-blue-100 mb-4">Nhiệt Độ & Thang Nhiệt Độ</h2>
+            <div class="bg-white/20 backdrop-blur-sm rounded-full px-6 py-2 inline-block">
+                <span class="text-white font-medium">Vật Lí 12 - Kết nối tri thức với cuộc sống</span>
+            </div>
+        </div>
+
+        <!-- Game Container -->
+        <div class="max-w-4xl mx-auto">
+            <!-- Start Screen -->
+            <div id="startScreen" class="bg-white rounded-3xl card-shadow p-8 text-center bounce-in">
+                <div class="text-6xl mb-6">🎯</div>
+                <h3 class="text-3xl font-bold text-gray-800 mb-4">Sẵn sàng thử thách?</h3>
+                <p class="text-lg text-gray-600 mb-8">10 câu hỏi trắc nghiệm về nhiệt độ và thang nhiệt độ đang chờ bạn!</p>
+                <button onclick="startGame()" class="bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white font-bold py-4 px-8 rounded-full text-xl transition-all duration-300 transform hover:scale-105">
+                    🚀 Bắt Đầu Game
+                </button>
+            </div>
+
+            <!-- Game Screen -->
+            <div id="gameScreen" class="hidden">
+                <!-- Progress Bar -->
+                <div class="bg-white/20 backdrop-blur-sm rounded-full p-2 mb-6">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-white font-medium">Câu <span id="currentQuestion">1</span>/10</span>
+                        <span class="text-white font-medium">Điểm: <span id="score">0</span></span>
+                    </div>
+                    <div class="bg-white/30 rounded-full h-3">
+                        <div id="progressBar" class="bg-gradient-to-r from-green-400 to-blue-500 h-3 rounded-full transition-all duration-500" style="width: 10%"></div>
+                    </div>
+                </div>
+
+                <!-- Question Card -->
+                <div class="bg-white rounded-3xl card-shadow p-8 mb-6">
+                    <div class="text-center mb-6">
+                        <div class="text-4xl mb-4" id="questionIcon">🤔</div>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-4" id="questionText"></h3>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="answersContainer">
+                        <!-- Answers will be inserted here -->
+                    </div>
+                </div>
+
+                <!-- Timer -->
+                <div class="text-center">
+                    <div class="bg-white/20 backdrop-blur-sm rounded-full px-6 py-3 inline-block">
+                        <span class="text-white font-medium text-lg">⏱️ Thời gian: <span id="timer">30</span>s</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Result Screen -->
+            <div id="resultScreen" class="hidden bg-white rounded-3xl card-shadow p-8 text-center">
+                <div id="resultIcon" class="text-6xl mb-6"></div>
+                <h3 id="resultTitle" class="text-3xl font-bold mb-4"></h3>
+                <p id="resultMessage" class="text-lg text-gray-600 mb-6"></p>
+                <div class="bg-gradient-to-r from-purple-100 to-blue-100 rounded-2xl p-6 mb-8">
+                    <div class="text-4xl font-bold text-purple-600 mb-2" id="finalScore"></div>
+                    <div class="text-gray-600">điểm trên tổng số 100 điểm</div>
+                </div>
+                <button onclick="restartGame()" class="bg-gradient-to-r from-green-500 to-blue-500 hover:from-green-600 hover:to-blue-600 text-white font-bold py-4 px-8 rounded-full text-xl transition-all duration-300 transform hover:scale-105">
+                    🔄 Chơi Lại
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "Khi hai vật có nhiệt độ khác nhau tiếp xúc với nhau, năng lượng nhiệt sẽ truyền theo chiều nào?",
+                answers: [
+                    "Từ vật có nhiệt độ thấp sang vật có nhiệt độ cao",
+                    "Từ vật có nhiệt độ cao sang vật có nhiệt độ thấp",
+                    "Không có sự truyền năng lượng nhiệt",
+                    "Truyền theo cả hai chiều với cường độ bằng nhau"
+                ],
+                correct: 1,
+                icon: "🔥"
+            },
+            {
+                question: "Khi hai vật tiếp xúc với nhau và có cùng nhiệt độ, điều gì sẽ xảy ra?",
+                answers: [
+                    "Vẫn có sự truyền năng lượng nhiệt từ vật này sang vật kia",
+                    "Không có sự truyền năng lượng nhiệt giữa chúng",
+                    "Nhiệt độ của cả hai vật sẽ tăng lên",
+                    "Nhiệt độ của cả hai vật sẽ giảm xuống"
+                ],
+                correct: 1,
+                icon: "⚖️"
+            },
+            {
+                question: "Trong thang Celsius, mỗi độ chia (1°C) được xác định như thế nào?",
+                answers: [
+                    "Bằng 1/50 khoảng cách giữa điểm đóng băng và điểm sôi của nước",
+                    "Bằng 1/100 khoảng cách giữa điểm đóng băng và điểm sôi của nước",
+                    "Bằng 1/273 khoảng cách giữa điểm đóng băng và điểm sôi của nước",
+                    "Bằng 1/180 khoảng cách giữa điểm đóng băng và điểm sôi của nước"
+                ],
+                correct: 1,
+                icon: "📏"
+            },
+            {
+                question: "Trong thang Kelvin, mỗi độ chia (1K) được xác định như thế nào?",
+                answers: [
+                    "Bằng 1/100 khoảng cách từ nhiệt độ không tuyệt đối đến điểm ba của nước",
+                    "Bằng 1/273,16 khoảng cách từ nhiệt độ không tuyệt đối đến điểm ba của nước",
+                    "Bằng 1/373 khoảng cách từ nhiệt độ không tuyệt đối đến điểm ba của nước",
+                    "Bằng 1/273 khoảng cách từ nhiệt độ không tuyệt đối đến điểm ba của nước"
+                ],
+                correct: 1,
+                icon: "🔬"
+            },
+            {
+                question: "Nhiệt độ không tuyệt đối là gì?",
+                answers: [
+                    "Nhiệt độ mà tại đó nước đóng băng",
+                    "Nhiệt độ mà tại đó các phân tử có động năng chuyển động nhiệt bằng không",
+                    "Nhiệt độ mà tại đó nước sôi",
+                    "Nhiệt độ thấp nhất có thể đo được bằng nhiệt kế"
+                ],
+                correct: 1,
+                icon: "❄️"
+            },
+            {
+                question: "Công thức chuyển đổi từ độ Celsius sang Kelvin là:",
+                answers: [
+                    "T (K) = t(℃) + 100",
+                    "T (K) = t(℃) + 273,15",
+                    "T (K) = t(℃) - 273,15",
+                    "T (K) = t(℃) × 273,15"
+                ],
+                correct: 1,
+                icon: "🔄"
+            },
+            {
+                question: "Nếu nhiệt độ phòng là 25 ℃, thì nhiệt độ này theo thang Kelvin là:",
+                answers: [
+                    "248,15 K",
+                    "298,15 K",
+                    "273,15 K",
+                    "325,15 K"
+                ],
+                correct: 1,
+                icon: "🏠"
+            },
+            {
+                question: "Điểm ba của nước là điểm mà:",
+                answers: [
+                    "Nước chỉ tồn tại ở thể lỏng",
+                    "Nước tồn tại đồng thời ở cả ba thể: rắn, lỏng và hơi",
+                    "Nước chỉ tồn tại ở thể khí",
+                    "Nước chuyển từ thể rắn sang thể lỏng"
+                ],
+                correct: 1,
+                icon: "💧"
+            },
+            {
+                question: "Ở áp suất tiêu chuẩn, nước tinh khiết sôi ở nhiệt độ:",
+                answers: [
+                    "0 ℃",
+                    "100 ℃",
+                    "273 ℃",
+                    "373 ℃"
+                ],
+                correct: 1,
+                icon: "♨️"
+            },
+            {
+                question: "Nếu một vật có nhiệt độ 0 K, điều này có nghĩa là:",
+                answers: [
+                    "Vật đó rất nóng",
+                    "Các phân tử của vật có động năng chuyển động nhiệt bằng không",
+                    "Vật đó ở nhiệt độ phòng",
+                    "Vật đó đang tan chảy"
+                ],
+                correct: 1,
+                icon: "🧊"
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let timeLeft = 30;
+        let timer;
+        let gameActive = false;
+
+        function startGame() {
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('gameScreen').classList.remove('hidden');
+            currentQuestionIndex = 0;
+            score = 0;
+            gameActive = true;
+            showQuestion();
+        }
+
+        function showQuestion() {
+            if (currentQuestionIndex >= questions.length) {
+                endGame();
+                return;
+            }
+
+            const question = questions[currentQuestionIndex];
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+            document.getElementById('score').textContent = score;
+            document.getElementById('questionIcon').textContent = question.icon;
+            document.getElementById('questionText').textContent = question.question;
+            
+            const progressPercent = ((currentQuestionIndex + 1) / questions.length) * 100;
+            document.getElementById('progressBar').style.width = progressPercent + '%';
+
+            const answersContainer = document.getElementById('answersContainer');
+            answersContainer.innerHTML = '';
+
+            question.answers.forEach((answer, index) => {
+                const button = document.createElement('button');
+                button.className = 'bg-gray-50 hover:bg-blue-50 border-2 border-gray-200 hover:border-blue-300 rounded-2xl p-4 text-left transition-all duration-300 transform hover:scale-105';
+                button.innerHTML = `
+                    <div class="flex items-center">
+                        <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 font-bold flex items-center justify-center mr-4 text-sm">
+                            ${String.fromCharCode(65 + index)}
+                        </div>
+                        <span class="font-medium text-gray-800">${answer}</span>
+                    </div>
+                `;
+                button.onclick = () => selectAnswer(index, button);
+                answersContainer.appendChild(button);
+            });
+
+            startTimer();
+        }
+
+        function selectAnswer(selectedIndex, buttonElement) {
+            if (!gameActive) return;
+
+            clearInterval(timer);
+            gameActive = false;
+
+            const question = questions[currentQuestionIndex];
+            const allButtons = document.querySelectorAll('#answersContainer button');
+            
+            allButtons.forEach((btn, index) => {
+                btn.disabled = true;
+                if (index === question.correct) {
+                    btn.classList.add('pulse-correct');
+                    btn.classList.remove('bg-gray-50', 'hover:bg-blue-50', 'border-gray-200');
+                    btn.classList.add('bg-green-500', 'text-white', 'border-green-500');
+                } else if (index === selectedIndex && index !== question.correct) {
+                    btn.classList.add('shake-wrong');
+                    btn.classList.remove('bg-gray-50', 'hover:bg-blue-50', 'border-gray-200');
+                    btn.classList.add('bg-red-500', 'text-white', 'border-red-500');
+                }
+            });
+
+            if (selectedIndex === question.correct) {
+                score += 10;
+                document.getElementById('questionIcon').textContent = '✅';
+            } else {
+                document.getElementById('questionIcon').textContent = '❌';
+            }
+
+            setTimeout(() => {
+                currentQuestionIndex++;
+                gameActive = true;
+                showQuestion();
+            }, 2000);
+        }
+
+        function startTimer() {
+            timeLeft = 30;
+            document.getElementById('timer').textContent = timeLeft;
+            
+            timer = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer').textContent = timeLeft;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    if (gameActive) {
+                        selectAnswer(-1, null); // Time's up, wrong answer
+                    }
+                }
+            }, 1000);
+        }
+
+        function endGame() {
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.remove('hidden');
+            
+            const percentage = (score / 100) * 100;
+            document.getElementById('finalScore').textContent = score;
+            
+            if (percentage >= 80) {
+                document.getElementById('resultIcon').textContent = '🏆';
+                document.getElementById('resultTitle').textContent = 'Xuất sắc!';
+                document.getElementById('resultTitle').className = 'text-3xl font-bold mb-4 text-yellow-600';
+                document.getElementById('resultMessage').textContent = 'Bạn đã nắm vững kiến thức về nhiệt độ và thang nhiệt độ!';
+            } else if (percentage >= 60) {
+                document.getElementById('resultIcon').textContent = '🎉';
+                document.getElementById('resultTitle').textContent = 'Tốt lắm!';
+                document.getElementById('resultTitle').className = 'text-3xl font-bold mb-4 text-green-600';
+                document.getElementById('resultMessage').textContent = 'Bạn đã hiểu khá tốt về chủ đề này. Hãy ôn tập thêm nhé!';
+            } else if (percentage >= 40) {
+                document.getElementById('resultIcon').textContent = '📚';
+                document.getElementById('resultTitle').textContent = 'Cần cố gắng thêm!';
+                document.getElementById('resultTitle').className = 'text-3xl font-bold mb-4 text-orange-600';
+                document.getElementById('resultMessage').textContent = 'Hãy đọc lại bài học và thử lại nhé!';
+            } else {
+                document.getElementById('resultIcon').textContent = '💪';
+                document.getElementById('resultTitle').textContent = 'Đừng bỏ cuộc!';
+                document.getElementById('resultTitle').className = 'text-3xl font-bold mb-4 text-red-600';
+                document.getElementById('resultMessage').textContent = 'Hãy học kỹ lại bài và thử thách bản thân một lần nữa!';
+            }
+        }
+
+        function restartGame() {
+            document.getElementById('resultScreen').classList.add('hidden');
+            document.getElementById('startScreen').classList.remove('hidden');
+            currentQuestionIndex = 0;
+            score = 0;
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96ff5b8195fdc3e8',t:'MTc1NTMzMDgwMS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
